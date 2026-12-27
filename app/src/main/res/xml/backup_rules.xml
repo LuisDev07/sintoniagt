@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copia de seguridad automática (Android 11 y anteriores).
+  Solo se respaldan los favoritos (DataStore). El catálogo en caché
+  (catalogo_gt.json) es descartable y no se incluye.
+-->
+<full-backup-content>
+    <include domain="file" path="datastore/favoritos_sintonia_gt.preferences_pb" />
+</full-backup-content>

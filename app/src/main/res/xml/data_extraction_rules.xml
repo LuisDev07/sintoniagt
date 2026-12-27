@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Reglas de copia de seguridad y transferencia entre dispositivos (Android 12+).
+  Solo se respaldan los favoritos (DataStore). El catálogo en caché
+  (catalogo_gt.json) es descartable y no se incluye.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="datastore/favoritos_sintonia_gt.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="datastore/favoritos_sintonia_gt.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

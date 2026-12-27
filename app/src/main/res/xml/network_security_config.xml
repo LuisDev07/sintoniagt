@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Política de red de Sintonía GT.
+
+  - Por defecto solo se permite HTTPS (catálogo de Radio-Browser, logos y
+    cualquier otro tráfico de la app).
+  - La única excepción de texto plano (http://) son los hosts donde
+    Radio-Browser publica emisoras guatemaltecas que únicamente transmiten
+    por HTTP (verificado al 27/12/2026). Si en el futuro se agrega una
+    emisora http:// en otro host, hay que añadirlo aquí o no sonará.
+  - Los logos que vengan por http:// se descartan en RadioRepository y se
+    muestran las iniciales de la emisora.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">dreamsiteradiocp.com</domain>
+        <domain includeSubdomains="true">juventudpalabramiel.org</domain>
+        <domain includeSubdomains="true">play10.tikast.com</domain>
+        <domain includeSubdomains="true">radio.produccionescasaverde.com</domain>
+        <domain includeSubdomains="true">radiolatina.live</domain>
+        <domain includeSubdomains="true">stream-283.surfernetwork.com</domain>
+        <domain includeSubdomains="true">stream.zeno.fm</domain>
+        <domain includeSubdomains="true">uk3freenew.listen2myradio.com</domain>
+    </domain-config>
+</network-security-config>

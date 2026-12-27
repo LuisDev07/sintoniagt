@@ -1,0 +1,39 @@
+# Android / Gradle build outputs (no subir binarios ni artefactos de compilación)
+.gradle
+build/
+app/build/
+*.apk
+*.aab
+
+# Firma release - NUNCA versionar la keystore ni sus contraseñas
+keystore.properties
+key.properties
+*.jks
+*.keystore
+
+# SDK local de Android (rutas solo de tu máquina)
+local.properties
+
+# Android Studio / IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# macOS
+.DS_Store
+
+# Logs y temporales
+*.log
+*.tmp
+*.swp
+
+# Códigos nativos generados (NDK/CMake)
+.externalNativeBuild
+.cxx
+
+# Kotlin / compilación incremental
+.kotlin
+
+# Capturas internas del proyecto (no código fuente)
+/captures
