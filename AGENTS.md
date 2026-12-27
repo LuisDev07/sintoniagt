@@ -172,12 +172,15 @@ La app no maneja cuentas, contraseñas ni datos sensibles; su riesgo está en lo
 hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pinning ni ofuscación):
 
 - **Red (`network_security_config.xml`):** todo el tráfico exige HTTPS por defecto
-  (`cleartextTrafficPermitted="false"`). Solo se permite `http://` para los 8 hosts donde
+  (`cleartextTrafficPermitted="false"`). Solo se permite `http://` para los 9 hosts donde
   Radio-Browser publica streams guatemaltecos sin HTTPS: `dreamsiteradiocp.com`,
   `juventudpalabramiel.org`, `play10.tikast.com`, `radio.produccionescasaverde.com`,
-  `radiolatina.live`, `stream-283.surfernetwork.com`, `stream.zeno.fm`,
-  `uk3freenew.listen2myradio.com`. **Si aparece una emisora `http://` en otro host, hay que
-  agregarlo al XML o no sonará** (el catálogo y los logos HTTPS no se ven afectados).
+  `radiolatina.live`, `stream-283.surfernetwork.com`, `stream-288.surfernetwork.com`,
+  `stream.zeno.fm`, `uk3freenew.listen2myradio.com`. **Si aparece una emisora `http://` en otro
+  host, hay que agregarlo al XML o no sonará** (el catálogo y los logos HTTPS no se ven
+  afectados).
+  - `stream-288.surfernetwork.com` se agregó porque `Radio Punto 90.5` redirige desde
+    `stream.zeno.fm` a este host y sin él fallaba con "no se puede reproducir esta emisora".
 - **Validación de URLs (`RadioRepository.urlPermitida`):** se parsea con `toUri()` y se exige
   esquema permitido y host no vacío. Streams: solo `http`/`https` (si no, se descarta la
   emisora). Logos: solo `https` (si viene en `http` u otro esquema se ignora y la interfaz

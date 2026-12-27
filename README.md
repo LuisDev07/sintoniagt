@@ -371,12 +371,15 @@ seguridad proporcional, sin mecanismos innecesarios:
   - `cleartextTrafficPermitted="false"` en la configuración base y
     `android:usesCleartextTraffic="false"` en el manifest: catálogo, logos y cualquier otro
     tráfico deben ir por HTTPS.
-  - Única excepción: se permite `http://` **solo** para los 8 hosts donde Radio-Browser publica
+  - Única excepción: se permite `http://` **solo** para los 9 hosts donde Radio-Browser publica
     streams guatemaltecos sin HTTPS: `dreamsiteradiocp.com`, `juventudpalabramiel.org`,
     `play10.tikast.com`, `radio.produccionescasaverde.com`, `radiolatina.live`,
-    `stream-283.surfernetwork.com`, `stream.zeno.fm` y `uk3freenew.listen2myradio.com`.
+    `stream-283.surfernetwork.com`, `stream-288.surfernetwork.com`, `stream.zeno.fm`
+    y `uk3freenew.listen2myradio.com`.
   - **Si agregas una emisora `http://` en otro host, no sonará hasta añadir ese dominio a
     `network_security_config.xml`.**
+  - `stream-288.surfernetwork.com` se agregó porque `Radio Punto 90.5` redirige desde
+    `stream.zeno.fm` a este host y sin él fallaba con "no se puede reproducir esta emisora".
 - **Validación de URLs (`data/repository/RadioRepository.kt`):**
   - Se parsea cada URL y se exige un esquema permitido y un host no vacío.
   - **Streams:** solo `http` o `https`; si no, se descarta la emisora.

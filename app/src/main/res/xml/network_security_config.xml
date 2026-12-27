@@ -25,6 +25,7 @@
         <domain includeSubdomains="true">radio.produccionescasaverde.com</domain>
         <domain includeSubdomains="true">radiolatina.live</domain>
         <domain includeSubdomains="true">stream-283.surfernetwork.com</domain>
+        <domain includeSubdomains="true">stream-288.surfernetwork.com</domain>
         <domain includeSubdomains="true">stream.zeno.fm</domain>
         <domain includeSubdomains="true">uk3freenew.listen2myradio.com</domain>
     </domain-config>
