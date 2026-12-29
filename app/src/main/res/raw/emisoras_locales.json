@@ -1,0 +1,30 @@
+[
+  {
+    "stationuuid": "local-gt-exitos-909",
+    "name": "Éxitos 90.9 FM",
+    "url": "https://ddycmnicl95kp.cloudfront.net/live/yff15vi5xsxi/master.m3u8",
+    "url_resolved": "https://ddycmnicl95kp.cloudfront.net/live/yff15vi5xsxi/master.m3u8",
+    "favicon": "https://static.mytuner.mobi/media/tvos_radios/323/exitos-909-fm.a58d53e4.png",
+    "tags": "cumbia,éxitos,grupera,música variada,regional mexicana,90.9 FM,Guatemala",
+    "country": "Guatemala",
+    "countrycode": "GT",
+    "state": "Guatemala",
+    "language": "spanish",
+    "votes": 500,
+    "codec": "AAC"
+  },
+  {
+    "stationuuid": "local-gt-galaxia-885",
+    "name": "Galaxia La Picosa 88.5 FM",
+    "url": "https://ddycmnicl95kp.cloudfront.net/live/3r10218cqvb6/master.m3u8",
+    "url_resolved": "https://ddycmnicl95kp.cloudfront.net/live/3r10218cqvb6/master.m3u8",
+    "favicon": "https://static.mytuner.mobi/media/tvos_radios/289/galaxia-la-picosa-fm.a9e72810.png",
+    "tags": "banda,cumbia,grupera,norteño,regional mexicana,88.5 FM,Guatemala",
+    "country": "Guatemala",
+    "countrycode": "GT",
+    "state": "Guatemala",
+    "language": "spanish",
+    "votes": 500,
+    "codec": "AAC"
+  }
+]

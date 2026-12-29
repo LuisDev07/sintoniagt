@@ -2,6 +2,7 @@ package com.sintoniagt.app.data.repository
 
 import androidx.core.net.toUri
 import com.sintoniagt.app.data.local.CatalogoCache
+import com.sintoniagt.app.data.local.CatalogoCuradoLocal
 import com.sintoniagt.app.data.local.FavoritosDataStore
 import com.sintoniagt.app.data.model.Emisora
 import com.sintoniagt.app.data.remote.EmisoraDto
@@ -13,22 +14,26 @@ import java.io.IOException
 class RadioRepository(
     private val api: RadioApi,
     private val cache: CatalogoCache,
-    private val favoritosDataStore: FavoritosDataStore
+    private val favoritosDataStore: FavoritosDataStore,
+    private val catalogoCurado: CatalogoCuradoLocal? = null
 ) {
     val favoritos: Flow<Set<String>> = favoritosDataStore.favoritos
 
     /**
      * Primero intenta la API; si falla o viene vacía, usa el catálogo en caché.
+     * En ambos casos se combinan las emisoras curadas locales (como Éxitos 90.9 FM
+     * y Galaxia La Picosa 88.5 FM) para asegurar que siempre estén disponibles.
      */
     suspend fun obtenerEmisoras(): Result<List<Emisora>> {
+        val curadas = catalogoCurado?.leer().orEmpty()
         val remotas = runCatching { api.emisorasDeGuatemala() }.getOrNull()
         if (remotas != null) {
             cache.guardar(remotas)
-            val emisoras = mapear(remotas)
+            val emisoras = mapear(curadas + remotas)
             if (emisoras.isNotEmpty()) return Result.success(emisoras)
         }
 
-        val cacheadas = mapear(cache.leer())
+        val cacheadas = mapear(curadas + cache.leer())
         return if (cacheadas.isNotEmpty()) {
             Result.success(cacheadas)
         } else {

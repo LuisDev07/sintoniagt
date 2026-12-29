@@ -23,7 +23,12 @@ para escuchar emisoras de radio FM de Guatemala por internet.
   - ~91 emisoras en la base, 90 activas; MP3, AAC, AAC+ y 2 en HLS; 10 usan `http://`
     (8 hosts, todos permitidos en `res/xml/network_security_config.xml`).
   - Sin API oficial de streams en Guatemala (SIT solo publica concesiones; `datos.gob.gt` no expone radios por API).
-  - Si falta alguna emisora local, se agrega en un JSON curado dentro de la app.
+  - **Catálogo local curado:** `app/src/main/res/raw/emisoras_locales.json`, leído por
+    `data/local/CatalogoCuradoLocal.kt` y combinado en `RadioRepository` antes de la API y la
+    caché. Incluye **Éxitos 90.9 FM** (`local-gt-exitos-909`) y **Galaxia La Picosa 88.5 FM**
+    (`local-gt-galaxia-885`), dos emisoras de Chapin Radio que no están en Radio-Browser GT.
+    Ambas transmiten HLS HTTPS desde `ddycmnicl95kp.cloudfront.net` y sus logos son HTTPS de
+    `static.mytuner.mobi`. Las emisoras curadas siempre están presentes, incluso sin red.
 
 ## 2. Tipo de proyecto en Android Studio
 
@@ -68,6 +73,24 @@ Proyecto en `~/AndroidStudioProjects/SintoniaGT`, creado con `Empty Activity` (C
   momento**: se eliminó el AAB generado y no se ejecuta `bundleRelease`. Copia local del APK
   1.0 fuera del repo: `~/AndroidStudioProjects/SintoniaGT-1.0.apk`, con su SHA-256 en
   `SintoniaGT-1.0.apk.sha256`, junto a los archivos originales del ícono.
+- **Catálogo curado local (28/12/2026):** `CatalogoCuradoLocal` lee
+  `res/raw/emisoras_locales.json` con Gson (`TypeToken<List<EmisoraDto>>`) y devuelve lista
+  vacía si el recurso falta o el JSON es inválido. `RadioRepository` recibe
+  `catalogoCurado: CatalogoCuradoLocal? = null`, antepone `curadas` a las emisoras de la API o
+  de la caché, valida URLs y de-duplica por `stationuuid` (las curadas ganan si hay choque).
+  `RadioViewModel` lo inyecta en su factory con `CatalogoCuradoLocal(application, gson)`.
+  Emisoras incluidas: Éxitos 90.9 FM (Central de Radio / Radio Chapín, logo
+  `.../323/exitos-909-fm.a58d53e4.png`) y Galaxia La Picosa 88.5 FM (Central de Radio / Grupo
+  Radial El Tajín, logo `.../289/galaxia-la-picosa-fm.a9e72810.png`).
+- **HLS con content steering (28/12/2026):** los manifiestos `master.m3u8` de ambas emisoras
+  traen `#EXT-X-CONTENT-STEERING` y un `PATHWAY-ID` distinto por variante; Media3 1.11.2 los
+  rechaza con `ParserException: The set of available pathway IDs is inconsistent among variant
+  redundant groups`. `radio/RadioMediaSourceFactory.kt` crea un `MediaSource.Factory` que usa
+  `HlsMediaSource` para `.m3u8`/`application/x-mpegURL` y un parser envolvente
+  (`ParserHlsSinContentSteering`) que quita la línea `#EXT-X-CONTENT-STEERING` y los atributos
+  `PATHWAY-ID="..."` antes de delegar en el parser por defecto. `RadioPlaybackService` lo
+  conecta con `ExoPlayer.Builder(this).setMediaSourceFactory(RadioMediaSourceFactory(this))`.
+  El resto de streams (MP3/AAC) siguen usando `DefaultMediaSourceFactory`.
 - **Comprobación de actualizaciones:** al abrir la app, `RadioViewModel` consulta
   `versiones.json` (raíz del repo, rama `main` de `LuisDev07/SintoniaGT`) mediante
   `VersionesRepository` (OkHttp + Gson, HTTPS, timeouts 5 s/8 s, `Cache-Control: no-cache`).
@@ -109,16 +132,18 @@ SintoniaGT/
     ├── res/
     │   ├── drawable/ic_launcher_monochrome.xml  // silueta blanca para ícono temático Android 13+
     │   ├── values/colors.xml                    // incluye ic_launcher_background = #1565C0
+    │   ├── raw/emisoras_locales.json            // catálogo curado: Éxitos 90.9 FM y Galaxia La Picosa 88.5 FM
     │   ├── xml/
-    │   │   ├── network_security_config.xml  // HTTPS por defecto; cleartext solo para los 8 hosts de streams http
+    │   │   ├── network_security_config.xml  // HTTPS por defecto; cleartext solo para los 9 hosts de streams http permitidos
     │   │   ├── backup_rules.xml             // Android ≤11: respaldar solo favoritos (DataStore)
     │   │   └── data_extraction_rules.xml    // Android 12+: respaldar/transferir solo favoritos
     │   └── mipmap-*/                        // adaptable anydpi-v26, foreground PNG 108–432 px y legado webp
     └── java/com/sintoniagt/app/
         ├── MainActivity.kt                  // edge-to-edge, permiso POST_NOTIFICATIONS, conecta PlaybackConnection
         ├── radio/
-        │   ├── RadioPlaybackService.kt      // MediaSessionService + ExoPlayer; callback que rechaza controladores no confiables
-        │   └── PlaybackConnection.kt        // MediaController → StateFlow<PlaybackUiState>
+        │   ├── RadioPlaybackService.kt      // MediaSessionService + ExoPlayer con RadioMediaSourceFactory; callback que rechaza controladores no confiables
+        │   ├── PlaybackConnection.kt        // MediaController → StateFlow<PlaybackUiState>
+        │   └── RadioMediaSourceFactory.kt   // HlsMediaSource + parser que quita EXT-X-CONTENT-STEERING/PATHWAY-ID
         ├── data/
         │   ├── model/Emisora.kt             // modelo de UI (iniciales, detalle)
         │   ├── model/Actualizacion.kt       // versión nueva disponible en GitHub
@@ -129,7 +154,8 @@ SintoniaGT/
         │   ├── remote/VersionesDtos.kt      // VersionRemotaDto (Gson) de versiones.json
         │   ├── local/FavoritosDataStore.kt  // DataStore Preferences: Set<String> de stationuuid
         │   ├── local/CatalogoCache.kt       // caché JSON en filesDir/catalogo_gt.json
-        │   ├── repository/RadioRepository.kt // API/caché + validación de URLs (stream http(s), logo solo https)
+        │   ├── local/CatalogoCuradoLocal.kt // lee res/raw/emisoras_locales.json (Gson)
+        │   ├── repository/RadioRepository.kt // API/caché + catálogo curado + validación de URLs (stream http(s), logo solo https)
         │   └── repository/VersionesRepository.kt // consulta versiones.json y compara versionCode
         ├── viewmodel/RadioViewModel.kt      // catálogo, carga, favoritos, actualización, factory manual
         └── ui/
@@ -158,6 +184,15 @@ SintoniaGT/
   drawables de plantilla `ic_launcher_background.xml` e `ic_launcher_foreground.xml`.
 - El reproductor vive en `RadioPlaybackService`; la UI solo usa `PlaybackConnection`.
 - `onTaskRemoved` del servicio: si sigue sonando (`playWhenReady` y hay item) no se detiene.
+- **Emisoras curadas:** para agregar o corregir una emisora que no está en Radio-Browser se
+  edita `res/raw/emisoras_locales.json` con los campos de `EmisoraDto` (`stationuuid` único,
+  `name`, `url`, `url_resolved`, `favicon`, `tags`, `state`, `votes`, `codec`). Streams
+  `http(s)`, logos solo `https`; la app aplica las mismas validaciones que a la API. Las
+  curadas se muestran primero y se conservan sin red y al usar la caché.
+- **HLS:** los streams `.m3u8` pasan por `RadioMediaSourceFactory`. Si otro proveedor HLS usa
+  `EXT-X-CONTENT-STEERING` o un manifiesto atípico, el parser envolvente
+  (`ParserHlsSinContentSteering`) es el punto a revisar; el error típico de Media3 es «The set
+  of available pathway IDs is inconsistent among variant redundant groups».
 - AndroidManifest: `INTERNET`, `WAKE_LOCK`, `FOREGROUND_SERVICE`,
   `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `POST_NOTIFICATIONS`,
   `usesCleartextTraffic="false"` + `networkSecurityConfig="@xml/network_security_config"`,
@@ -185,7 +220,7 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   esquema permitido y host no vacío. Streams: solo `http`/`https` (si no, se descarta la
   emisora). Logos: solo `https` (si viene en `http` u otro esquema se ignora y la interfaz
   muestra las iniciales; ya no hace peticiones en claro para logos). La validación se aplica
-  tanto a la respuesta de la API como al catálogo en caché.
+  a la respuesta de la API, al catálogo en caché y al catálogo curado local.
 - **Controladores del MediaSession (`RadioPlaybackService`):** el servicio sigue
   `exported="true"` para los controles del sistema (notificación, Bluetooth, Android Auto,
   Asistente), pero el `MediaSession.Callback` sobrescribe `onConnectAsync` y **rechaza** a
@@ -226,10 +261,10 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   también en `README.md`.
 - **Licencia:** MIT en `LICENSE` (© 2026 Los autores de Sintonía GT). Cubre el código; los logos
   e imágenes de las emisoras pertenecen a cada radio y los datos del catálogo son de Radio-Browser.
-- El repo Git local está inicializado en la rama `main` con el commit inicial; aún no tiene
-  remoto configurado (el plan es `https://github.com/LuisDev07/SintoniaGT`). No se versionan
-  `local.properties`, `.idea/`, `build/`, `app/build/`, `keystore.properties`, `*.jks`, `*.apk`
-  ni `*.aab` (ver `.gitignore`).
+- El repo Git local está en la rama `main` con remoto
+  `https://github.com/LuisDev07/SintoniaGT` (source only). No se versionan `local.properties`,
+  `.idea/`, `build/`, `app/build/`, `keystore.properties`, `*.jks`, `*.apk` ni `*.aab` (ver
+  `.gitignore`). Los APK van adjuntos a GitHub Releases; el usuario los sube manualmente.
 
 ### Pruebas realizadas (emulador `emulator-5554`)
 
@@ -289,6 +324,22 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   Instalado en el emulador: reproduce «Emisoras Unidas 89.7» (HTTPS), `KEYCODE_MEDIA_PAUSE`/
   `PLAY` responden y el servicio sigue en primer plano al ir a HOME. Copia local:
   `~/AndroidStudioProjects/SintoniaGT-1.0.apk` con `SintoniaGT-1.0.apk.sha256` (fuera del repo).
+- **Emisoras curadas, HLS y Radio Punto 90.5 (28/12/2026):**
+  - `./gradlew testDebugUnitTest :app:lintDebug` → 13 tests, 0 fallos (`ExampleUnitTest` 1,
+    `VersionesRepositoryTest` 7, `CatalogoCuradoLocalTest` 3,
+    `RadioMediaSourceFactoryTest` 2) y lint sin errores.
+  - En el emulador (builds debug y release firmado con R8), la lista muestra arriba «Éxitos
+    90.9 FM» y «Galaxia La Picosa 88.5 FM» con logos reales; ambas reproducen automáticamente
+    (`state=PLAYING` en MediaSession, `error=null`) y siguen ahí al reiniciar la app. Sin
+    excepciones en logcat. Antes del parser de `RadioMediaSourceFactory`, Media3 fallaba con
+    `ParserException: The set of available pathway IDs is inconsistent among variant redundant
+    groups` por el `EXT-X-CONTENT-STEERING` de los manifiestos de CloudFront.
+  - «Radio Punto 90.5 Guatemala» se busca con `Punto` y reproduce (`PLAYING`) en debug y en
+    release con R8, confirmando que la redirección a `stream-288.surfernetwork.com` sigue
+    funcionando.
+  - `./gradlew assembleRelease` → `BUILD SUCCESSFUL`; `apksigner verify` confirma firma v2.
+    SHA-256 del release actual: `2d95a7a0a8165079d20bbde32cfd5ca96e56e65c9876b0bc4a913e5b6633bf40`
+    (`versionCode=1`, `versionName=1.0`; pendiente de incrementar para la próxima release).
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`, APK en
   `app/build/outputs/apk/debug/app-debug.apk`.
 
@@ -414,7 +465,8 @@ Abrir app → lista de emisoras (con buscador) → tocar una → suena y se abre
 - Widget de inicio, Android Auto, Chromecast, Asistente.
 - Compartir emisora, deep links, importar/exportar favoritos.
 - Historial de escuchadas recientemente, sección de novedades/populares.
-- Catálogo curado local ampliado (solo si falta alguna emisora importante).
+- Catálogo curado local ampliado (ya existe `res/raw/emisoras_locales.json` con Éxitos 90.9 y
+  Galaxia 88.5; agregar más solo si falta alguna emisora importante).
 - Contribuir a Radio-Browser (click/voto).
 - Migrar a Room, WorkManager, pull-to-refresh.
 - Splash screen, animaciones Lottie, vista de cuadrícula.

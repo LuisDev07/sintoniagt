@@ -44,7 +44,9 @@ Google Play por el momento.
 ## Funcionalidades
 
 - **Catálogo de Guatemala:** lista de emisoras del país obtenida de la API pública de
-  Radio-Browser (≈91 emisoras), con logo real y respaldo con las iniciales si la imagen falla.
+  Radio-Browser (≈91 emisoras) más un **catálogo local curado** con emisoras que faltan en
+  Radio-Browser (**Éxitos 90.9 FM** y **Galaxia La Picosa 88.5 FM**), con logo real y respaldo
+  con las iniciales si la imagen falla.
 - **Búsqueda local:** filtra por nombre, frecuencia, género (`tags`) o departamento, sin
   distinguir mayúsculas ni acentos.
 - **Favoritas primero:** corazón en cada tarjeta y en el reproductor; las favoritas se guardan
@@ -60,7 +62,8 @@ Google Play por el momento.
 - **Aviso de actualización:** al abrir la app consulta `versiones.json` en GitHub y, si hay una
   versión más nueva, muestra un aviso con un botón que abre la página de descarga en el
   navegador. Sin conexión o si el archivo no existe, no muestra nada.
-- **Sin conexión:** si la API falla, se usa la última lista guardada en caché.
+- **Sin conexión:** si la API falla, se usa la última lista guardada en caché; las emisoras
+  curadas locales siempre están presentes aunque no haya red ni caché.
 - **Tema claro/oscuro** automático según el sistema, con paleta fija de la app (sin Material You).
 - **Sin extras:** no hay filtros avanzados, mini-reproductor, ajustes, cuentas ni anuncios.
 
@@ -132,13 +135,13 @@ reproductor aislado en un servicio de Media3.
                 │                                       │ MediaController
                 ▼                                       ▼
         RadioRepository                       RadioPlaybackService
-     ┌──────────┼────────────┐            (MediaSessionService + ExoPlayer)
-     ▼          ▼            ▼                    │
-  RadioApi  CatalogoCache  FavoritosDataStore     ▼
- (Retrofit) (JSON en       (DataStore Preferences) stream de audio
-     │       filesDir)
-     ▼
-Radio-Browser API (HTTPS)
+     ┌──────────┼────────────┬──────────────┐ (MediaSessionService + ExoPlayer
+     ▼          ▼            ▼              ▼  + RadioMediaSourceFactory)
+  RadioApi  CatalogoCache  CatalogoCurado  FavoritosDataStore      │
+ (Retrofit) (JSON en       Local (raw)    (DataStore Preferences) ▼
+     │       filesDir)          │                             stream de audio
+     ▼                          ▼
+Radio-Browser API     res/raw/emisoras_locales.json
 ```
 
 - **UI:** `MainActivity` pide el permiso de notificaciones (Android 13+), crea la conexión con el
@@ -147,9 +150,11 @@ Radio-Browser API (HTTPS)
 - **Estado:** `RadioViewModel` expone `catalogo`, `cargando`, `errorCarga`, `favoritos` y
   `actualizacion` como `StateFlow`; las pantallas los consumen con
   `collectAsStateWithLifecycle()`.
-- **Datos:** `RadioRepository` consulta primero la API; si falla o vuelve vacía, usa el catálogo
-  en caché (`filesDir/catalogo_gt.json`). En ambos casos valida y mapea las URLs antes de
-  entregarlas a la UI. Los favoritos viven en DataStore (`favoritos_sintonia_gt`).
+- **Datos:** `RadioRepository` consulta la API y combina el resultado con el catálogo local
+  curado (`res/raw/emisoras_locales.json`, leído por `CatalogoCuradoLocal`); si la API falla o
+  vuelve vacía, usa la caché (`filesDir/catalogo_gt.json`) y también le suma las curadas. En
+  todos los casos valida y mapea las URLs antes de entregarlas a la UI, y de-duplica por
+  `stationuuid`. Los favoritos viven en DataStore (`favoritos_sintonia_gt`).
 - **Actualizaciones:** `RadioViewModel` también llama a `VersionesRepository`, que consulta
   `versiones.json` por HTTPS con OkHttp y lo interpreta con Gson. El resultado (una
   `Actualizacion` o nada) se expone como `StateFlow`; `AppNavHost` lo pasa a `EmisorasScreen`,
@@ -158,7 +163,9 @@ Radio-Browser API (HTTPS)
 - **Audio:** la UI nunca crea un `ExoPlayer`. `PlaybackConnection` mantiene un
   `MediaController` y traduce el estado del reproductor a `PlaybackUiState`; el `ExoPlayer` real
   vive en `RadioPlaybackService`. Al tocar una tarjeta se llama a `playback.reproducir(emisora)`
-  y luego se navega a `reproductor/{uuid}`.
+  y luego se navega a `reproductor/{uuid}`. El servicio usa `RadioMediaSourceFactory` para
+  elegir `HlsMediaSource` en los streams `.m3u8` y limpiar las marcas `EXT-X-CONTENT-STEERING`
+  de los manifiestos HLS de Chapin Radio (ver [Limitaciones](#limitaciones-y-solución-de-problemas)).
 - **Servicio:** `RadioPlaybackService` es un `MediaSessionService` en primer plano; configura
   atributos de audio con foco automático, pausa al desconectar audífonos y `WAKE_MODE_NETWORK`.
   Al quitar la tarea reciente (`onTaskRemoved`) sigue sonando si había reproducción activa.
@@ -358,6 +365,25 @@ la app no tiene servidor propio.
 - **Caché offline:** cada respuesta correcta se guarda como JSON en `filesDir/catalogo_gt.json`
   (`data/local/CatalogoCache.kt`). Si la API falla o no hay red, se muestra la última lista
   guardada; si tampoco hay caché, se muestra un error con **Reintentar**.
+- **Catálogo local curado:** algunas emisoras guatemaltecas no están en Radio-Browser o su
+  stream no aparece allí. Para no depender de la API se incluye
+  `res/raw/emisoras_locales.json`, leído por `data/local/CatalogoCuradoLocal.kt` y combinado en
+  `RadioRepository` **antes** que la API y la caché (las curadas siempre están disponibles,
+  incluso sin internet):
+
+  | Emisora | UUID | Stream | Logo |
+  |---|---|---|---|
+  | Éxitos 90.9 FM (Central de Radio / Radio Chapín) | `local-gt-exitos-909` | `https://ddycmnicl95kp.cloudfront.net/live/yff15vi5xsxi/master.m3u8` | `https://static.mytuner.mobi/media/tvos_radios/323/exitos-909-fm.a58d53e4.png` |
+  | Galaxia La Picosa 88.5 FM (Central de Radio / Grupo Radial El Tajín) | `local-gt-galaxia-885` | `https://ddycmnicl95kp.cloudfront.net/live/3r10218cqvb6/master.m3u8` | `https://static.mytuner.mobi/media/tvos_radios/289/galaxia-la-picosa-fm.a9e72810.png` |
+
+  - Los dos streams son **HLS (`master.m3u8`) por HTTPS** del CDN de Chapin Radio; Media3 los
+    reproduce con el módulo `media3-exoplayer-hls` y `RadioMediaSourceFactory`.
+  - El JSON usa los mismos campos que `EmisoraDto` (`stationuuid`, `name`, `url`,
+    `url_resolved`, `favicon`, `tags`, `state`, `votes`, `codec`). Al agregar una emisora
+    curada, usa un `stationuuid` único (por ejemplo `local-gt-...`), un stream `http(s)` y un
+    logo `https`; la app aplica las mismas validaciones que a la API y descarta duplicados.
+  - Para editar el catálogo curado solo hay que modificar `res/raw/emisoras_locales.json` y
+    reconstruir la app; no requiere tocar Kotlin ni permisos.
 - **Datos de terceros:** Radio-Browser es colaborativa; cualquier emisora o URL puede cambiar.
   La app valida las URLs antes de usarlas (ver [Seguridad](#seguridad)).
 
@@ -385,7 +411,8 @@ seguridad proporcional, sin mecanismos innecesarios:
   - **Streams:** solo `http` o `https`; si no, se descarta la emisora.
   - **Logos:** solo `https`; si viene por `http` u otro esquema se ignora y la interfaz muestra
     las iniciales de la emisora.
-  - La validación se aplica tanto a la respuesta de la API como al catálogo en caché.
+  - La validación se aplica tanto a la respuesta de la API como al catálogo en caché y al
+    catálogo curado local.
 - **Control de la sesión de audio (`radio/RadioPlaybackService.kt`):**
   - El servicio está `exported="true"` para que puedan conectarse los controles del sistema
     (notificación, Bluetooth, Android Auto, Asistente).
@@ -407,9 +434,10 @@ seguridad proporcional, sin mecanismos innecesarios:
   URL de descarga no viene del JSON: es una constante HTTPS de `github.com` en
   `ConfiguracionGitHub.kt`; el navegador la abre y el usuario decide si descarga e instala el
   APK. No se agregaron permisos ni descarga/instalación automática.
-- **Riesgos aceptados a propósito:** `http://` para los 8 hosts de streams anteriores (sin él
+- **Riesgos aceptados a propósito:** `http://` para los 9 hosts de streams permitidos (sin él
   esas emisoras no se pueden oír), dependencias y decodificadores de terceros (Media3, OkHttp,
-  Coil; se mitiga manteniéndolos actualizados) y la calidad de los datos de Radio-Browser.
+  Coil; se mitiga manteniéndolos actualizados) y la calidad de los datos de Radio-Browser y del
+  catálogo curado local.
 - **Lo que se dejó fuera por no aportar a este modelo de amenaza:** certificate pinning, cifrado
   de favoritos, ofuscación como seguridad, `FLAG_SECURE`, detección de root.
 - **Distribución:** usa el APK release firmado (adjunto en GitHub Releases); no compartas el
@@ -440,6 +468,8 @@ SintoniaGT/
         │   ├── res/
         │   │   ├── drawable/
         │   │   │   └── ic_launcher_monochrome.xml  # silueta de la radio para el ícono temático (Android 13+)
+        │   │   ├── raw/
+        │   │   │   └── emisoras_locales.json    # catálogo curado: Éxitos 90.9 FM y Galaxia La Picosa 88.5 FM
         │   │   ├── values/       # strings.xml (app_name), themes.xml, colors.xml (fondo del ícono #1565C0)
         │   │   ├── xml/
         │   │   │   ├── network_security_config.xml
@@ -450,7 +480,8 @@ SintoniaGT/
         │       ├── MainActivity.kt              # edge-to-edge, permiso de notificaciones, arranque
         │       ├── radio/
         │       │   ├── RadioPlaybackService.kt  # MediaSessionService + ExoPlayer + callback de conexión
-        │       │   └── PlaybackConnection.kt    # MediaController → StateFlow<PlaybackUiState>
+        │       │   ├── PlaybackConnection.kt    # MediaController → StateFlow<PlaybackUiState>
+        │       │   └── RadioMediaSourceFactory.kt # HlsMediaSource + parser que limpia content steering
         │       ├── data/
         │       │   ├── model/
         │       │   │   ├── Emisora.kt           # modelo de UI (iniciales, detalle)
@@ -463,7 +494,8 @@ SintoniaGT/
         │       │   │   └── VersionesDtos.kt     # VersionRemotaDto (Gson) de versiones.json
         │       │   ├── local/
         │       │   │   ├── FavoritosDataStore.kt # favoritos en DataStore Preferences
-        │       │   │   └── CatalogoCache.kt      # caché JSON en filesDir
+        │       │   │   ├── CatalogoCache.kt      # caché JSON en filesDir
+        │       │   │   └── CatalogoCuradoLocal.kt # lee res/raw/emisoras_locales.json
         │       │   └── repository/
         │       │       ├── RadioRepository.kt   # API/caché, validación de URLs, favoritos
         │       │       └── VersionesRepository.kt # consulta versiones.json y compara versionCode
@@ -479,7 +511,8 @@ SintoniaGT/
         │               ├── BotonFavorito.kt     # corazón activo/inactivo
         │               ├── AvisoActualizacion.kt # tarjeta de nueva versión con Descargar/Cerrar
         │               └── EmisoraCard.kt       # tarjeta con estado En vivo/Cargando…
-        ├── test/                 # VersionesRepositoryTest (comparación y cliente HTTP) + plantilla
+        ├── test/                 # VersionesRepositoryTest, CatalogoCuradoLocalTest,
+        │                         # RadioMediaSourceFactoryTest + plantilla
         └── androidTest/          # test instrumentado de plantilla
 ```
 
@@ -523,7 +556,13 @@ SintoniaGT/
   desde `RadioViewModel` (un solo ViewModel compartido por Activity).
 - **Tocar el reproductor:** la UI solo debe hablar con `PlaybackConnection` (`reproducir`,
   `alternarPlayPause`, `reintentar`, `estado`). El `ExoPlayer` y la sesión viven en
-  `RadioPlaybackService`; no crees un `ExoPlayer` en la UI.
+  `RadioPlaybackService`; no crees un `ExoPlayer` en la UI. El reproductor usa
+  `RadioMediaSourceFactory` para soportar HLS; su parser elimina `EXT-X-CONTENT-STEERING` y
+  `PATHWAY-ID` de los manifiestos antes de pasarlos al parser de Media3.
+- **Agregar o cambiar emisoras curadas:** edita `res/raw/emisoras_locales.json` con los campos
+  de `EmisoraDto` (`stationuuid` único, `name`, `url`, `url_resolved`, `favicon`, `tags`,
+  `state`, `votes`, `codec`). Usa stream `http(s)` y logo `https`; si el stream es HLS `.m3u8`
+  ya se reproduce con Media3. No hace falta tocar `RadioRepository` ni el ViewModel.
 - **Favoritos:** siempre a través de `FavoritosDataStore`. Si cambias el nombre del DataStore
   (`favoritos_sintonia_gt`), actualiza también las rutas de `backup_rules.xml` y
   `data_extraction_rules.xml`.
@@ -533,7 +572,9 @@ SintoniaGT/
   `app/build.gradle.kts`. Mantén Media3, OkHttp y Coil al día: son las librerías que procesan
   datos de terceros (streams, JSON, imágenes).
 - **Pruebas:** `VersionesRepositoryTest` cubre la comparación de versiones (mayor, igual, menor,
-  JSON inválido/incompleto, HTTP 404 y sin conexión). Ejecútalas con
+  JSON inválido/incompleto, HTTP 404 y sin conexión); `CatalogoCuradoLocalTest` valida la
+  lectura del JSON curado y el catálogo incluido en la app; `RadioMediaSourceFactoryTest`
+  comprueba la limpieza de `EXT-X-CONTENT-STEERING`. Ejecútalas con
   `./gradlew testDebugUnitTest`; los tests instrumentados, con
   `./gradlew connectedDebugAndroidTest`.
 - **Ideas futuras:** están listadas en la sección 7 de `AGENTS.md` (temporizador de apagado,
@@ -589,6 +630,22 @@ builds de depuración y release:
   código de app (solo cambió la comprobación de actualizaciones).
 - **Copia local del APK:** `~/AndroidStudioProjects/SintoniaGT-1.0.apk` (fuera del repo) con su
   SHA-256 en `SintoniaGT-1.0.apk.sha256`, junto a los archivos originales del ícono.
+- **Emisoras curadas y Radio Punto 90.5 (28/12/2026):** `./gradlew testDebugUnitTest
+  :app:lintDebug` → 13 tests, 0 fallos (`ExampleUnitTest` 1, `VersionesRepositoryTest` 7,
+  `CatalogoCuradoLocalTest` 3, `RadioMediaSourceFactoryTest` 2) y lint sin errores. En el
+  emulador, con los builds debug y release firmado con R8:
+  - La lista muestra «Éxitos 90.9 FM» y «Galaxia La Picosa 88.5 FM» con logos reales; ambas
+    aparecen también al reiniciar la app y reproducen automáticamente (`state=PLAYING` en
+    MediaSession, `error=null`), sin errores en logcat. Los streams HLS de CloudFront fallaban
+    al inicio en Media3 por `EXT-X-CONTENT-STEERING` («The set of available pathway IDs is
+    inconsistent among variant redundant groups»); se corrigió con el parser de
+    `RadioMediaSourceFactory`.
+  - «Radio Punto 90.5 Guatemala» (redirección `stream.zeno.fm` →
+    `stream-288.surfernetwork.com` ya permitida en `network_security_config.xml`) se encuentra
+    buscando `Punto` y sigue reproduciendo (`PLAYING`) en debug y en release con R8.
+  - `./gradlew assembleRelease` → `BUILD SUCCESSFUL`; `apksigner` confirma firma v2. SHA-256
+    del release actual: `2d95a7a0a8165079d20bbde32cfd5ca96e56e65c9876b0bc4a913e5b6633bf40`
+    (`versionCode=1`, `versionName=1.0`; aún sin incrementar para la próxima release).
 - `./gradlew :app:lintDebug` termina sin errores (solo avisos informativos).
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`.
 
@@ -620,8 +677,16 @@ builds de depuración y release:
   contraseñas en `keystore.properties` (ignorado). Si se pierde, no se pueden publicar
   actualizaciones que conserven los favoritos; guarda una copia segura.
 - **Dependencia de Radio-Browser:** el catálogo es de terceros; si la API cambia o no está
-  disponible, la app depende de la caché. Para emisoras imperdibles se podría añadir un
-  catálogo curado local (idea futura).
+  disponible, la app usa la caché. Las emisoras imperdibles que falten en Radio-Browser se
+  agregan al catálogo curado local (`res/raw/emisoras_locales.json`), que siempre está
+  disponible; ver [De dónde salen las emisoras](#de-dónde-salen-las-emisoras).
+- **Una emisora HLS no reproduce con «The set of available pathway IDs is inconsistent among
+  variant redundant groups»:** Media3 rechaza manifiestos con `EXT-X-CONTENT-STEERING` cuyas
+  variantes tienen `PATHWAY-ID` distinto (caso de Éxitos 90.9 y Galaxia La Picosa). La app lo
+  resuelve con `RadioMediaSourceFactory`, que quita esas marcas antes de parsear; si aparece
+  otro proveedor HLS con un manifiesto atípico, revisa ese parser y el logcat de Media3.
+  Para probar un `.m3u8` nuevo desde la terminal: `curl -sL <url>` y verifica que devuelva
+  `#EXTM3U` y variantes/segmentos accesibles.
 - **El ícono de pausa es propio:** no importes `Icons.Filled.Pause` desde `material-icons-core`
   porque no existe en ese artefacto.
 

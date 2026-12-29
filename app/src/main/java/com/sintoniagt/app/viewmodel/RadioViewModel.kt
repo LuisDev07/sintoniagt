@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.sintoniagt.app.BuildConfig
 import com.sintoniagt.app.data.local.CatalogoCache
+import com.sintoniagt.app.data.local.CatalogoCuradoLocal
 import com.sintoniagt.app.data.local.FavoritosDataStore
 import com.sintoniagt.app.data.model.Actualizacion
 import com.sintoniagt.app.data.model.Emisora
@@ -82,7 +83,8 @@ class RadioViewModel(
                 val repository = RadioRepository(
                     api = RetrofitProvider.crearRadioApi(),
                     cache = CatalogoCache(application, gson),
-                    favoritosDataStore = FavoritosDataStore(application)
+                    favoritosDataStore = FavoritosDataStore(application),
+                    catalogoCurado = CatalogoCuradoLocal(application, gson)
                 )
                 RadioViewModel(
                     repository = repository,
