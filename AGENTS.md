@@ -47,7 +47,7 @@ Proyecto en `~/AndroidStudioProjects/SintoniaGT`, creado con `Empty Activity` (C
   (renombrado desde `com.example.sintoniagt`; paquetes y fuentes movidos a
   `java/com/sintoniagt/app/`).
 - `minSdk = 24`, `targetSdk = 37`, `compileSdk` = API 37.1 (`release(37) { minorApiLevel = 1 }`),
-  `versionCode = 1`, `versionName = "1.0"`.
+  `versionCode = 2`, `versionName = "1.1"`.
 - `buildFeatures { compose = true; buildConfig = true }`: `BuildConfig.VERSION_CODE` se usa para
   comparar con `versiones.json`.
 - Versiones del catálogo: AGP 9.5.3, **Kotlin 2.5.0** (necesario porque Compose 1.13 y
@@ -64,15 +64,16 @@ Proyecto en `~/AndroidStudioProjects/SintoniaGT`, creado con `Empty Activity` (C
   Sin ese archivo el release se genera sin firmar. La keystore local está en
   `~/keystores/sintoniagt-release.jks` (alias `sintoniagt`, RSA 2048, 10 000 días) y su
   respaldo de credenciales en `~/keystores/LEEME-credenciales.txt`; **nunca** compartir ni
-  versionar. El `applicationId` es `com.sintoniagt.app` (`versionCode = 1`,
-  `versionName = "1.0"`).
+  versionar. El `applicationId` es `com.sintoniagt.app` (`versionCode = 2`,
+  `versionName = "1.1"`).
 - **Release y GitHub Releases:** único build de distribución:
   `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (~2.9 MB,
   firmado v2). El repositorio guarda **solo código fuente**; cada GitHub Release adjunta el
   APK renombrado como `SintoniaGT-<versión>.apk`. **No se usa AAB ni Play Store por el
-  momento**: se eliminó el AAB generado y no se ejecuta `bundleRelease`. Copia local del APK
-  1.0 fuera del repo: `~/AndroidStudioProjects/SintoniaGT-1.0.apk`, con su SHA-256 en
-  `SintoniaGT-1.0.apk.sha256`, junto a los archivos originales del ícono.
+  momento**: se eliminó el AAB generado y no se ejecuta `bundleRelease`. Copias locales de APK
+  fuera del repo, en `~/AndroidStudioProjects/`: `SintoniaGT-1.0.apk` (publicada) y
+  `SintoniaGT-1.1.apk` (actual), cada una con su `.sha256`, junto a los archivos originales del
+  ícono.
 - **Catálogo curado local (28/12/2026):** `CatalogoCuradoLocal` lee
   `res/raw/emisoras_locales.json` con Gson (`TypeToken<List<EmisoraDto>>`) y devuelve lista
   vacía si el recurso falta o el JSON es inválido. `RadioRepository` recibe
@@ -338,8 +339,18 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
     release con R8, confirmando que la redirección a `stream-288.surfernetwork.com` sigue
     funcionando.
   - `./gradlew assembleRelease` → `BUILD SUCCESSFUL`; `apksigner verify` confirma firma v2.
-    SHA-256 del release actual: `2d95a7a0a8165079d20bbde32cfd5ca96e56e65c9876b0bc4a913e5b6633bf40`
-    (`versionCode=1`, `versionName=1.0`; pendiente de incrementar para la próxima release).
+    SHA-256 del build previo: `2d95a7a0a8165079d20bbde32cfd5ca96e56e65c9876b0bc4a913e5b6633bf40`
+    (`versionCode=1`, `versionName=1.0`).
+- **Release 1.1 (28/12/2026):** `versionCode = 2`, `versionName = "1.1"` en
+  `app/build.gradle.kts`; `./gradlew testDebugUnitTest :app:lintDebug assembleRelease` →
+  `BUILD SUCCESSFUL` (13 tests, 0 fallos, lint sin errores). `apksigner verify` confirma firma
+  v2; `aapt2 dump badging` confirma `versionCode='2' versionName='1.1'`; SHA-256
+  `e84a13fc086a768507ba6cdd4c2e7b0b32d782fc465c6c469dc5f35e72513d95`. Copia local:
+  `~/AndroidStudioProjects/SintoniaGT-1.1.apk` y `.sha256`. Instalado con `adb install -r`
+  sobre la 1.0 en el emulador (conserva datos): sin aviso de actualización con
+  `versiones.json` todavía en 1.0; Éxitos 90.9 FM, Galaxia La Picosa 88.5 FM y Radio Punto
+  90.5 reproducen (`PLAYING`) sin errores en logcat. `versiones.json` se actualiza a 1.1 solo
+  después de publicar la release v1.1 en GitHub.
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`, APK en
   `app/build/outputs/apk/debug/app-debug.apk`.
 

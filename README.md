@@ -27,7 +27,7 @@ El repositorio guarda **solo el código fuente**; el APK firmado se adjunta en c
 Google Play por el momento.
 
 1. Abre la página de [últimas releases](https://github.com/LuisDev07/SintoniaGT/releases/latest)
-   y descarga el APK de la versión más reciente (por ejemplo `SintoniaGT-1.0.apk`, ~2.9 MB).
+   y descarga el APK de la versión más reciente (por ejemplo `SintoniaGT-1.1.apk`, ~2.9 MB).
 2. En el teléfono permite instalar aplicaciones de fuentes desconocidas para el navegador o el
    gestor de archivos.
 3. Abre el APK descargado e instala. Requisitos: **Android 7.0 (API 24) o superior**.
@@ -38,7 +38,7 @@ Google Play por el momento.
   botón **Descargar**; nunca instala nada por su cuenta.
 - Para verificar que la descarga no se alteró, compara el SHA-256 publicado en la release:
   ```bash
-  sha256sum SintoniaGT-1.0.apk
+  sha256sum SintoniaGT-1.1.apk
   ```
 
 ## Funcionalidades
@@ -628,8 +628,9 @@ builds de depuración y release:
   Las pruebas de búsqueda `kiss` → «Kiss FM 97.7», emisora `http://` «Radio 107 Exito - 107.1
   FM» y persistencia de favoritos se hicieron sobre los builds release previos con el mismo
   código de app (solo cambió la comprobación de actualizaciones).
-- **Copia local del APK:** `~/AndroidStudioProjects/SintoniaGT-1.0.apk` (fuera del repo) con su
-  SHA-256 en `SintoniaGT-1.0.apk.sha256`, junto a los archivos originales del ícono.
+- **Copias locales de APK (fuera del repo):** en `~/AndroidStudioProjects/`:
+  `SintoniaGT-1.0.apk` (versión publicada 1.0) y `SintoniaGT-1.1.apk` (versión nueva 1.1), cada
+  una con su archivo `.sha256`. La carpeta también conserva los archivos originales del ícono.
 - **Emisoras curadas y Radio Punto 90.5 (28/12/2026):** `./gradlew testDebugUnitTest
   :app:lintDebug` → 13 tests, 0 fallos (`ExampleUnitTest` 1, `VersionesRepositoryTest` 7,
   `CatalogoCuradoLocalTest` 3, `RadioMediaSourceFactoryTest` 2) y lint sin errores. En el
@@ -644,8 +645,19 @@ builds de depuración y release:
     `stream-288.surfernetwork.com` ya permitida en `network_security_config.xml`) se encuentra
     buscando `Punto` y sigue reproduciendo (`PLAYING`) en debug y en release con R8.
   - `./gradlew assembleRelease` → `BUILD SUCCESSFUL`; `apksigner` confirma firma v2. SHA-256
-    del release actual: `2d95a7a0a8165079d20bbde32cfd5ca96e56e65c9876b0bc4a913e5b6633bf40`
-    (`versionCode=1`, `versionName=1.0`; aún sin incrementar para la próxima release).
+    del build previo: `2d95a7a0a8165079d20bbde32cfd5ca96e56e65c9876b0bc4a913e5b6633bf40`
+    (`versionCode=1`, `versionName=1.0`).
+- **Release 1.1 (28/12/2026):** `app/build.gradle.kts` con `versionCode = 2`,
+  `versionName = "1.1"`; `./gradlew testDebugUnitTest :app:lintDebug assembleRelease` →
+  `BUILD SUCCESSFUL` (13 tests, 0 fallos, lint sin errores). APK de ~2.9 MB, firma v2
+  verificada, `versionCode=2`, `versionName=1.1`, SHA-256
+  `e84a13fc086a768507ba6cdd4c2e7b0b32d782fc465c6c469dc5f35e72513d95`. Copia local:
+  `~/AndroidStudioProjects/SintoniaGT-1.1.apk` y `SintoniaGT-1.1.apk.sha256`. Instalado con
+  `adb install -r` sobre la 1.0 en el emulador (actualiza conservando datos): sin aviso de
+  actualización mientras `versiones.json` siga en 1.0; la lista muestra Éxitos 90.9 FM y
+  Galaxia La Picosa 88.5 FM, y reproducen Éxitos 90.9, Galaxia La Picosa 88.5 y Radio Punto
+  90.5 (`PLAYING`, sin errores en logcat). `versiones.json` se mantiene en 1.0 hasta publicar
+  la release v1.1; después se actualiza a `versionCode = 2`, `versionName = "1.1"`.
 - `./gradlew :app:lintDebug` termina sin errores (solo avisos informativos).
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`.
 
