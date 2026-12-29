@@ -92,8 +92,8 @@ La app no tiene tienda ni servidor propio: la versión más reciente se publica 
 
 ```json
 {
-  "versionCode": 1,
-  "versionName": "1.0"
+  "versionCode": 2,
+  "versionName": "1.1"
 }
 ```
 
@@ -654,10 +654,12 @@ builds de depuración y release:
   `e84a13fc086a768507ba6cdd4c2e7b0b32d782fc465c6c469dc5f35e72513d95`. Copia local:
   `~/AndroidStudioProjects/SintoniaGT-1.1.apk` y `SintoniaGT-1.1.apk.sha256`. Instalado con
   `adb install -r` sobre la 1.0 en el emulador (actualiza conservando datos): sin aviso de
-  actualización mientras `versiones.json` siga en 1.0; la lista muestra Éxitos 90.9 FM y
+  actualización mientras `versiones.json` seguía en 1.0; la lista muestra Éxitos 90.9 FM y
   Galaxia La Picosa 88.5 FM, y reproducen Éxitos 90.9, Galaxia La Picosa 88.5 y Radio Punto
-  90.5 (`PLAYING`, sin errores en logcat). `versiones.json` se mantiene en 1.0 hasta publicar
-  la release v1.1; después se actualiza a `versionCode = 2`, `versionName = "1.1"`.
+  90.5 (`PLAYING`, sin errores en logcat). Tras publicar la release v1.1 se actualizó
+  `versiones.json` a `versionCode = 2`, `versionName = "1.1"`; con la app 1.0 instalada en el
+  emulador aparece el aviso «Nueva versión disponible: 1.1» al abrir. Al reinstalar la 1.1 el
+  aviso desaparece.
 - `./gradlew :app:lintDebug` termina sin errores (solo avisos informativos).
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`.
 

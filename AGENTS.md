@@ -349,8 +349,10 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   `~/AndroidStudioProjects/SintoniaGT-1.1.apk` y `.sha256`. Instalado con `adb install -r`
   sobre la 1.0 en el emulador (conserva datos): sin aviso de actualización con
   `versiones.json` todavía en 1.0; Éxitos 90.9 FM, Galaxia La Picosa 88.5 FM y Radio Punto
-  90.5 reproducen (`PLAYING`) sin errores en logcat. `versiones.json` se actualiza a 1.1 solo
-  después de publicar la release v1.1 en GitHub.
+  90.5 reproducen (`PLAYING`) sin errores en logcat. Después de publicar la release v1.1 en
+  GitHub, `versiones.json` se actualizó a `{"versionCode": 2, "versionName": "1.1"}` y se
+  hizo push a `main`; con la app 1.0 instalada en el emulador se verificó que aparece «Nueva
+  versión disponible: 1.1» al abrir, y que al reinstalar la 1.1 el aviso desaparece.
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`, APK en
   `app/build/outputs/apk/debug/app-debug.apk`.
 
