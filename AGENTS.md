@@ -72,7 +72,7 @@ Proyecto en `~/AndroidStudioProjects/SintoniaGT`, creado con `Empty Activity` (C
   APK renombrado como `SintoniaGT-<versión>.apk`. **No se usa AAB ni Play Store por el
   momento**: se eliminó el AAB generado y no se ejecuta `bundleRelease`. Copias locales de APK
   fuera del repo, en `~/AndroidStudioProjects/`: `SintoniaGT-1.0.apk` (publicada),
-  `SintoniaGT-1.1.apk` (publicada) y `SintoniaGT-1.2.apk` (nueva, pendiente de publicar), cada
+  `SintoniaGT-1.1.apk` (publicada) y `SintoniaGT-1.2.apk` (publicada), cada
   una con su `.sha256`, junto a los archivos originales del ícono.
 - **Catálogo curado local (28/12/2026):** `CatalogoCuradoLocal` lee
   `res/raw/emisoras_locales.json` con Gson (`TypeToken<List<EmisoraDto>>`) y devuelve lista
@@ -376,7 +376,8 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   verify` confirma firma v2; `aapt2 dump badging` confirma `versionCode='3' versionName='1.2'`;
   SHA-256 `09400ab3e94dd4b0f1a3e54d88f96648fdea6f8417827cdcb851601cba5263d4`. Copia local:
   `~/AndroidStudioProjects/SintoniaGT-1.2.apk` y `.sha256`. Incluye el nuevo ícono con la
-  bandera de Guatemala; pendiente de publicar la release y hacer push.
+  bandera de Guatemala. Release v1.2 publicada en GitHub con el APK adjunto y `versiones.json`
+  en `main` actualizado a `versionCode = 3`, `versionName = "1.2"`.
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`, APK en
   `app/build/outputs/apk/debug/app-debug.apk`.
 

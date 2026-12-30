@@ -636,7 +636,7 @@ builds de depuración y release:
   código de app (solo cambió la comprobación de actualizaciones).
 - **Copias locales de APK (fuera del repo):** en `~/AndroidStudioProjects/`:
   `SintoniaGT-1.0.apk` (publicada), `SintoniaGT-1.1.apk` (publicada) y `SintoniaGT-1.2.apk`
-  (nueva, pendiente de publicar), cada una con su archivo `.sha256`. La carpeta también conserva
+  (publicada), cada una con su archivo `.sha256`. La carpeta también conserva
   los archivos originales del ícono.
 - **Emisoras curadas y Radio Punto 90.5 (28/12/2026):** `./gradlew testDebugUnitTest
   :app:lintDebug` → 13 tests, 0 fallos (`ExampleUnitTest` 1, `VersionesRepositoryTest` 7,
@@ -674,7 +674,8 @@ builds de depuración y release:
   `versionName=1.2`, SHA-256
   `09400ab3e94dd4b0f1a3e54d88f96648fdea6f8417827cdcb851601cba5263d4`. Copia local:
   `~/AndroidStudioProjects/SintoniaGT-1.2.apk` y `SintoniaGT-1.2.apk.sha256`. Incluye el ícono
-  con la bandera de Guatemala de fondo; pendiente de publicar la release y hacer push.
+  con la bandera de Guatemala de fondo. Release v1.2 publicada en GitHub con el APK adjunto y
+  `versiones.json` en `main` actualizado a `versionCode = 3`, `versionName = "1.2"`.
 - `./gradlew :app:lintDebug` termina sin errores (solo avisos informativos).
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`.
 
