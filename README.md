@@ -1,4 +1,8 @@
-# Sintonía GT
+<p align="center"><img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.webp" width="100" alt="icono de Sintonia GT" /></p>
+
+<h1 align="center">Sintonía GT</h1>
+
+
 
 App Android (Kotlin + Jetpack Compose) para escuchar emisoras de radio FM de **Guatemala** por
 internet. Abres la app, buscas o tocas una emisora y suena; sin cuenta, sin registro y sin
