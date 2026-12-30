@@ -47,7 +47,7 @@ Proyecto en `~/AndroidStudioProjects/SintoniaGT`, creado con `Empty Activity` (C
   (renombrado desde `com.example.sintoniagt`; paquetes y fuentes movidos a
   `java/com/sintoniagt/app/`).
 - `minSdk = 24`, `targetSdk = 37`, `compileSdk` = API 37.1 (`release(37) { minorApiLevel = 1 }`),
-  `versionCode = 2`, `versionName = "1.1"`.
+  `versionCode = 3`, `versionName = "1.2"`.
 - `buildFeatures { compose = true; buildConfig = true }`: `BuildConfig.VERSION_CODE` se usa para
   comparar con `versiones.json`.
 - Versiones del catálogo: AGP 9.5.3, **Kotlin 2.5.0** (necesario porque Compose 1.13 y
@@ -64,16 +64,16 @@ Proyecto en `~/AndroidStudioProjects/SintoniaGT`, creado con `Empty Activity` (C
   Sin ese archivo el release se genera sin firmar. La keystore local está en
   `~/keystores/sintoniagt-release.jks` (alias `sintoniagt`, RSA 2048, 10 000 días) y su
   respaldo de credenciales en `~/keystores/LEEME-credenciales.txt`; **nunca** compartir ni
-  versionar. El `applicationId` es `com.sintoniagt.app` (`versionCode = 2`,
-  `versionName = "1.1"`).
+  versionar. El `applicationId` es `com.sintoniagt.app` (`versionCode = 3`,
+  `versionName = "1.2"`).
 - **Release y GitHub Releases:** único build de distribución:
   `./gradlew assembleRelease` → `app/build/outputs/apk/release/app-release.apk` (~2.9 MB,
   firmado v2). El repositorio guarda **solo código fuente**; cada GitHub Release adjunta el
   APK renombrado como `SintoniaGT-<versión>.apk`. **No se usa AAB ni Play Store por el
   momento**: se eliminó el AAB generado y no se ejecuta `bundleRelease`. Copias locales de APK
-  fuera del repo, en `~/AndroidStudioProjects/`: `SintoniaGT-1.0.apk` (publicada) y
-  `SintoniaGT-1.1.apk` (actual), cada una con su `.sha256`, junto a los archivos originales del
-  ícono.
+  fuera del repo, en `~/AndroidStudioProjects/`: `SintoniaGT-1.0.apk` (publicada),
+  `SintoniaGT-1.1.apk` (publicada) y `SintoniaGT-1.2.apk` (nueva, pendiente de publicar), cada
+  una con su `.sha256`, junto a los archivos originales del ícono.
 - **Catálogo curado local (28/12/2026):** `CatalogoCuradoLocal` lee
   `res/raw/emisoras_locales.json` con Gson (`TypeToken<List<EmisoraDto>>`) y devuelve lista
   vacía si el recurso falta o el JSON es inválido. `RadioRepository` recibe
@@ -370,6 +370,13 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   GitHub, `versiones.json` se actualizó a `{"versionCode": 2, "versionName": "1.1"}` y se
   hizo push a `main`; con la app 1.0 instalada en el emulador se verificó que aparece «Nueva
   versión disponible: 1.1» al abrir, y que al reinstalar la 1.1 el aviso desaparece.
+- **Release 1.2 (29/12/2026):** `versionCode = 3`, `versionName = "1.2"` en
+  `app/build.gradle.kts` y `versiones.json`; `./gradlew testDebugUnitTest :app:lintDebug
+  assembleRelease` → `BUILD SUCCESSFUL` (13 tests, 0 fallos, lint sin errores). `apksigner
+  verify` confirma firma v2; `aapt2 dump badging` confirma `versionCode='3' versionName='1.2'`;
+  SHA-256 `09400ab3e94dd4b0f1a3e54d88f96648fdea6f8417827cdcb851601cba5263d4`. Copia local:
+  `~/AndroidStudioProjects/SintoniaGT-1.2.apk` y `.sha256`. Incluye el nuevo ícono con la
+  bandera de Guatemala; pendiente de publicar la release y hacer push.
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`, APK en
   `app/build/outputs/apk/debug/app-debug.apk`.
 

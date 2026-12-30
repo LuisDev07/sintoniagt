@@ -27,7 +27,7 @@ El repositorio guarda **solo el código fuente**; el APK firmado se adjunta en c
 Google Play por el momento.
 
 1. Abre la página de [últimas releases](https://github.com/LuisDev07/SintoniaGT/releases/latest)
-   y descarga el APK de la versión más reciente (por ejemplo `SintoniaGT-1.1.apk`, ~2.9 MB).
+   y descarga el APK de la versión más reciente (por ejemplo `SintoniaGT-1.2.apk`, ~2.9 MB).
 2. En el teléfono permite instalar aplicaciones de fuentes desconocidas para el navegador o el
    gestor de archivos.
 3. Abre el APK descargado e instala. Requisitos: **Android 7.0 (API 24) o superior**.
@@ -38,7 +38,7 @@ Google Play por el momento.
   botón **Descargar**; nunca instala nada por su cuenta.
 - Para verificar que la descarga no se alteró, compara el SHA-256 publicado en la release:
   ```bash
-  sha256sum SintoniaGT-1.1.apk
+  sha256sum SintoniaGT-1.2.apk
   ```
 
 ## Funcionalidades
@@ -92,8 +92,8 @@ La app no tiene tienda ni servidor propio: la versión más reciente se publica 
 
 ```json
 {
-  "versionCode": 2,
-  "versionName": "1.1"
+  "versionCode": 3,
+  "versionName": "1.2"
 }
 ```
 
@@ -635,8 +635,9 @@ builds de depuración y release:
   FM» y persistencia de favoritos se hicieron sobre los builds release previos con el mismo
   código de app (solo cambió la comprobación de actualizaciones).
 - **Copias locales de APK (fuera del repo):** en `~/AndroidStudioProjects/`:
-  `SintoniaGT-1.0.apk` (versión publicada 1.0) y `SintoniaGT-1.1.apk` (versión nueva 1.1), cada
-  una con su archivo `.sha256`. La carpeta también conserva los archivos originales del ícono.
+  `SintoniaGT-1.0.apk` (publicada), `SintoniaGT-1.1.apk` (publicada) y `SintoniaGT-1.2.apk`
+  (nueva, pendiente de publicar), cada una con su archivo `.sha256`. La carpeta también conserva
+  los archivos originales del ícono.
 - **Emisoras curadas y Radio Punto 90.5 (28/12/2026):** `./gradlew testDebugUnitTest
   :app:lintDebug` → 13 tests, 0 fallos (`ExampleUnitTest` 1, `VersionesRepositoryTest` 7,
   `CatalogoCuradoLocalTest` 3, `RadioMediaSourceFactoryTest` 2) y lint sin errores. En el
@@ -666,6 +667,14 @@ builds de depuración y release:
   `versiones.json` a `versionCode = 2`, `versionName = "1.1"`; con la app 1.0 instalada en el
   emulador aparece el aviso «Nueva versión disponible: 1.1» al abrir. Al reinstalar la 1.1 el
   aviso desaparece.
+- **Release 1.2 (29/12/2026):** `app/build.gradle.kts` con `versionCode = 3`,
+  `versionName = "1.2"` y `versiones.json` con los mismos valores;
+  `./gradlew testDebugUnitTest :app:lintDebug assembleRelease` → `BUILD SUCCESSFUL` (13 tests,
+  0 fallos, lint sin errores). APK de ~2.9 MB, firma v2 verificada, `versionCode=3`,
+  `versionName=1.2`, SHA-256
+  `09400ab3e94dd4b0f1a3e54d88f96648fdea6f8417827cdcb851601cba5263d4`. Copia local:
+  `~/AndroidStudioProjects/SintoniaGT-1.2.apk` y `SintoniaGT-1.2.apk.sha256`. Incluye el ícono
+  con la bandera de Guatemala de fondo; pendiente de publicar la release y hacer push.
 - `./gradlew :app:lintDebug` termina sin errores (solo avisos informativos).
 - `./gradlew assembleDebug` → `BUILD SUCCESSFUL`.
 
