@@ -131,8 +131,10 @@ SintoniaGT/
 └── app/src/main/
     ├── AndroidManifest.xml
     ├── res/
-    │   ├── drawable/ic_launcher_monochrome.xml  // silueta blanca para ícono temático Android 13+
-    │   ├── values/colors.xml                    // incluye ic_launcher_background = #1565C0
+    │   ├── drawable/
+    │   │   ├── ic_launcher_background.xml       // fondo adaptable: bandera GT (azul-blanco-azul vertical)
+    │   │   └── ic_launcher_monochrome.xml       // silueta blanca para ícono temático Android 13+
+    │   ├── values/colors.xml                    // colores de plantilla y white
     │   ├── raw/emisoras_locales.json            // catálogo curado: Éxitos 90.9 FM y Galaxia La Picosa 88.5 FM
     │   ├── xml/
     │   │   ├── network_security_config.xml  // HTTPS por defecto; cleartext solo para los 9 hosts de streams http permitidos
@@ -176,13 +178,22 @@ SintoniaGT/
 - El ícono de pausa no está en `material-icons-core`; se define como `ImageVector` propio
   (`IconoPausa`) en `ReproductorScreen.kt`. Los demás íconos son de `material-icons-core`.
 - **Ícono de la app:** radio retro con fuente en `docs/icono/sintoniagt.svg`. Ícono adaptable
-  (`mipmap-anydpi-v26/ic_launcher*.xml`): fondo sólido `#1565C0` (`@color/ic_launcher_background`
-  en `values/colors.xml`), frente `@mipmap/ic_launcher_foreground` (PNG por densidad de 108 a
-  432 px; la radio ocupa 47 dp del lienzo de 108 dp, centrada, para no cortarse con la máscara
-  circular) y monocromo `@drawable/ic_launcher_monochrome` (vector de línea blanca para el
-  ícono temático de Android 13+). Íconos legados (API 24–25): `ic_launcher.webp` (cuadrado
-  redondeado) e `ic_launcher_round.webp` (redondo) en mdpi–xxxhdpi. Se eliminaron los
-  drawables de plantilla `ic_launcher_background.xml` e `ic_launcher_foreground.xml`.
+  (`mipmap-anydpi-v26/ic_launcher*.xml`):
+  - **Fondo:** `@drawable/ic_launcher_background`
+    (`res/drawable/ic_launcher_background.xml`), vector de la bandera de Guatemala en franjas
+    verticales azul cielo (`#4997D0`) - blanco (`#FFFFFF`) - azul cielo. Las franjas se
+    reparten en tercios sobre la zona visible de 72 dp (límites en x = 42 y x = 66 del lienzo
+    de 108 dp) para que bajo la máscara se vean tres bandas iguales; el azul continúa hacia el
+    sangrado exterior. Se eliminó el color `ic_launcher_background` de `values/colors.xml`.
+  - **Frente:** `@mipmap/ic_launcher_foreground` (PNG por densidad de 108 a 432 px; la radio
+    ocupa 47 dp del lienzo de 108 dp, centrada, para no cortarse con la máscara circular).
+  - **Monocromo:** `@drawable/ic_launcher_monochrome` (vector de línea blanca para el ícono
+    temático de Android 13+; con ícono temático activo el sistema ignora el fondo).
+  - **Legado (API 24–25):** `ic_launcher.webp` (cuadrado redondeado) e
+    `ic_launcher_round.webp` (redondo) en mdpi–xxxhdpi, con la misma bandera de fondo (tres
+    franjas iguales sobre el icono completo) y la radio centrada.
+  - Se eliminaron los drawables de plantilla `ic_launcher_foreground.xml` y el antiguo
+    `ic_launcher_background.xml` de plantilla (hoy reemplazado por el vector de la bandera).
 - El reproductor vive en `RadioPlaybackService`; la UI solo usa `PlaybackConnection`.
 - `onTaskRemoved` del servicio: si sigue sonando (`playWhenReady` y hay item) no se detiene.
 - **Emisoras curadas:** para agregar o corregir una emisora que no está en Radio-Browser se
@@ -298,6 +309,12 @@ hardening proporcional, sin sistemas innecesarios (nada de cifrar favoritos, pin
   Verificado en el emulador en el launcher (máscara circular) y en la ficha de la app; el
   vector monocromo se renderizó con una prueba de instrumentación temporal (1 test, 0 fallos;
   la prueba se borró después).
+- Fondo de la bandera en el ícono (29/12/2026): el fondo adaptable pasó de color sólido
+  `#1565C0` a la bandera de Guatemala (azul-blanco-azul vertical) y se regeneraron los íconos
+  legados `.webp` de mdpi a xxxhdpi con la radio sobre la bandera. `./gradlew assembleDebug
+  :app:lintDebug assembleRelease` → `BUILD SUCCESSFUL`, lint sin errores. Release firmado
+  instalado con `adb install -r` sobre el emulador (conserva datos, misma firma): la ficha de
+  la app muestra el ícono circular con las tres franjas y la radio centrada.
 - Release (27/12/2026, build inicial): `./gradlew assembleRelease` → `BUILD SUCCESSFUL`.
   `apksigner verify` confirmó firma v2 del APK. Se generó un AAB en ese momento; **se eliminó**
   y ya no forma parte del flujo (distribución solo por GitHub Releases). La primera compilación

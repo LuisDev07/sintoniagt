@@ -467,10 +467,11 @@ SintoniaGT/
         │   ├── AndroidManifest.xml
         │   ├── res/
         │   │   ├── drawable/
+        │   │   │   ├── ic_launcher_background.xml  # fondo adaptable: bandera de Guatemala (azul-blanco-azul vertical)
         │   │   │   └── ic_launcher_monochrome.xml  # silueta de la radio para el ícono temático (Android 13+)
         │   │   ├── raw/
         │   │   │   └── emisoras_locales.json    # catálogo curado: Éxitos 90.9 FM y Galaxia La Picosa 88.5 FM
-        │   │   ├── values/       # strings.xml (app_name), themes.xml, colors.xml (fondo del ícono #1565C0)
+        │   │   ├── values/       # strings.xml (app_name), themes.xml, colors.xml
         │   │   ├── xml/
         │   │   │   ├── network_security_config.xml
         │   │   │   ├── backup_rules.xml
@@ -525,15 +526,18 @@ SintoniaGT/
 - **Cambiar el ícono:** la fuente vectorial es `docs/icono/sintoniagt.svg` (radio retro sobre
   fondo transparente). El ícono adaptable está en `res/mipmap-anydpi-v26/ic_launcher.xml` y
   `ic_launcher_round.xml`:
-  - **Fondo:** color sólido `ic_launcher_background` (`#1565C0`) en `res/values/colors.xml`.
+  - **Fondo:** `res/drawable/ic_launcher_background.xml`, un vector con la bandera de Guatemala
+    en franjas verticales azul cielo (`#4997D0`) - blanco - azul cielo. Las franjas se
+    reparten en tercios sobre los 72 dp visibles del icono adaptable (el azul continúa hacia el
+    sangrado exterior) para que bajo la máscara se vean tres bandas iguales.
   - **Frente:** `res/mipmap-*/ic_launcher_foreground.png` (108, 162, 216, 324 y 432 px). La
     radio ocupa 47 dp del lienzo de 108 dp, centrada, para que la antena y las patas no se
     corten con las máscaras circulares.
   - **Monocromo:** `res/drawable/ic_launcher_monochrome.xml`, un vector de línea blanca que
-    Android 13+ tiñe con el tema. Si no quieres ícono temático, puedes quitar la etiqueta
-    `<monochrome>` de los dos XML adaptables.
+    Android 13+ tiñe con el tema (con ícono temático activo el sistema ignora el fondo). Si no
+    quieres ícono temático, puedes quitar la etiqueta `<monochrome>` de los dos XML adaptables.
   - **Legado (Android 7):** `res/mipmap-*/ic_launcher.webp` (cuadrado redondeado) y
-    `ic_launcher_round.webp` (redondo).
+    `ic_launcher_round.webp` (redondo), con la misma bandera de fondo y la radio centrada.
   - Para reemplazarlo por otro logo: usa **New → Image Asset** en Android Studio o regenera
     los PNG/webp a partir del SVG manteniendo ese mismo margen. Si el logo tiene fondo
     transparente y es cuadrado, el proceso es directo.
@@ -598,10 +602,12 @@ builds de depuración y release:
 - HOME y pantalla apagada (`KEYCODE_SLEEP`): sigue `PLAYING`, servicio en primer plano
   (`isForeground=true`, tipo `mediaPlayback`) y notificación MediaStyle visible.
 - Modo oscuro (`cmd uimode night yes`): aplica la paleta oscura correctamente.
-- Ícono de la app: se genera el ícono adaptable con fondo `#1565C0`, radio centrada y respaldo
-  legado; se verificó en el launcher (máscara circular) y en la ficha de la app del emulador.
-  El vector monocromo se renderizó con una prueba de instrumentación temporal (1 test, 0
-  fallos; la prueba se borró después).
+- Ícono de la app: se genera el ícono adaptable con la radio centrada y respaldo legado; se
+  verificó en el launcher (máscara circular) y en la ficha de la app del emulador. El vector
+  monocromo se renderizó con una prueba de instrumentación temporal (1 test, 0 fallos; la
+  prueba se borró después). Desde el 29/12/2026 el fondo es la bandera de Guatemala
+  (azul-blanco-azul vertical) y los íconos legados `.webp` se regeneraron con la bandera; el
+  release firmado instalado conserva datos y muestra el nuevo ícono en la ficha de la app.
 - Seguridad de red: se comprobó con una prueba de instrumentación temporal que el texto plano
   está permitido para los hosts de streams `http` permitidos y bloqueado para dominios
   arbitrarios y para la API de Radio-Browser. La emisora `http://` «Radio 107 Exito - 107.1 FM»
@@ -715,8 +721,9 @@ El código de esta aplicación se publica bajo la **licencia MIT**. Consulta el 
 - Los datos del catálogo provienen de la API pública de [Radio-Browser](https://www.radio-browser.info/),
   que mantiene sus propias condiciones.
 - El **ícono de la app** se guarda como fuente en `docs/icono/sintoniagt.svg` y sus derivados
-  están en `res/mipmap-*` y `res/drawable/ic_launcher_monochrome.xml`. Si lo reemplazas por
-  uno de terceros, verifica que su licencia permita usarlo como ícono de la aplicación.
+  están en `res/mipmap-*`, `res/drawable/ic_launcher_background.xml` (bandera de Guatemala) y
+  `res/drawable/ic_launcher_monochrome.xml`. Si lo reemplazas por uno de terceros, verifica
+  que su licencia permita usarlo como ícono de la aplicación.
 - Las librerías de terceros (AndroidX, Compose, Media3, Retrofit, OkHttp, Gson, Coil, entre
   otras) conservan sus licencias respectivas.
 
